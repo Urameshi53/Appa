@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Sign up{% endblock %}
+{% block container_class %}narrow{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <h1>Join Appa</h1>
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {% if field.name == 'role' %}
+            <ul class="radio">
+              {% for radio in field %}<li>{{ radio.tag }} <label for="{{ radio.id_for_label }}" style="margin:0;font-weight:500">{{ radio.choice_label }}</label></li>{% endfor %}
+            </ul>
+          {% else %}
+            {{ field }}
+          {% endif %}
+          {% if field.help_text %}<div class="helptext">{{ field.help_text }}</div>{% endif %}
+          {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+      {% endfor %}
+      <button class="btn block" type="submit">Create account</button>
+    </form>
+    <hr class="divider">
+    <p class="muted" style="text-align:center;margin:0">
+      Already have one? <a href="{% url 'login' %}">Log in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load appa_extras %}
+{% block title %}Delivery #{{ delivery.pk }}{% endblock %}
+{% block container_class %}narrow{% endblock %}
+{% block content %}
+<a href="javascript:history.back()" class="btn ghost sm" style="margin-bottom:14px">← Back</a>
+
+<div class="card">
+  <div class="card-body">
+    <div class="between">
+      <h1 style="margin:0">Delivery #{{ delivery.pk }}</h1>
+      <span class="badge {{ delivery.status|status_tone }}">{{ delivery.get_status_display }}</span>
+    </div>
+
+    {% if cancelled %}
+      <p class="badge red" style="margin-top:14px">This delivery was cancelled.</p>
+    {% else %}
+      <div class="timeline" style="margin-top:16px">
+        {% for step in timeline %}
+          <div class="tl-step">
+            <div class="tl-dot {% if step.done %}done{% endif %}">{% if step.done %}✓{% else %}{{ forloop.counter }}{% endif %}</div>
+            <div class="tl-label {% if step.done %}done{% endif %}">{{ step.label }}</div>
+          </div>
+          {% if not forloop.last %}<div class="tl-bar {% if step.bar_done %}done{% endif %}"></div>{% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <hr class="divider">
+    <dl class="kv">
+      <dt>Pickup</dt><dd class="addr">{{ delivery.pickup_address }}</dd>
+      <dt>Drop-off</dt><dd class="addr">{{ delivery.dropoff_address }}</dd>
+      <dt>Recipient</dt><dd>{{ delivery.recipient_name }}{% if delivery.recipient_phone %} · {{ delivery.recipient_phone }}{% endif %}</dd>
+      <dt>Parcel</dt><dd>{{ delivery.description }} · {{ delivery.get_size_display }}</dd>
+      {% if delivery.note %}<dt>Note</dt><dd>{{ delivery.note }}</dd>{% endif %}
+      <dt>Price</dt><dd class="pill-price">${{ delivery.price }}</dd>
+      <dt>Sender</dt><dd>{{ delivery.sender.username }}</dd>
+      <dt>Courier</dt><dd>{{ delivery.courier.username|default:"— not yet assigned —" }}</dd>
+      <dt>Requested</dt><dd>{{ delivery.created_at|date:"M j, Y H:i" }}</dd>
+      {% if delivery.delivered_at %}<dt>Delivered</dt><dd>{{ delivery.delivered_at|date:"M j, Y H:i" }}</dd>{% endif %}
+    </dl>
+
+    {% if delivery.status == 'requested' or delivery.status == 'accepted' %}
+      {% if user.id == delivery.sender_id or user.is_admin %}
+        <hr class="divider">
+        <form method="post" action="{% url 'cancel_delivery' delivery.pk %}"
+              onsubmit="return confirm('Cancel this delivery?')">
+          {% csrf_token %}
+          <button class="btn danger sm" type="submit">Cancel delivery</button>
+        </form>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

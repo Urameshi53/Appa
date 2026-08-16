@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load appa_extras %}
+{% block title %}Courier dashboard{% endblock %}
+{% block content %}
+<h1>Courier dashboard 🚚</h1>
+
+<h2 style="margin-top:20px">My active jobs ({{ my_jobs|length }})</h2>
+{% if my_jobs %}
+  <div class="stack">
+    {% for d in my_jobs %}
+    <div class="card"><div class="card-body">
+      <div class="between">
+        <strong>Delivery #{{ d.pk }} → {{ d.recipient_name }}</strong>
+        <span class="badge {{ d.status|status_tone }}">{{ d.get_status_display }}</span>
+      </div>
+      <p class="muted small addr" style="margin:6px 0 0">📍 {{ d.pickup_address }} → {{ d.dropoff_address }}</p>
+      <p class="muted small" style="margin:6px 0 0">{{ d.description }} · {{ d.get_size_display }} · <span class="pill-price">${{ d.price }}</span></p>
+      <div class="between" style="margin-top:12px">
+        <a href="{% url 'delivery_detail' d.pk %}" class="btn ghost sm">Details</a>
+        <div class="row">
+          {% if d.status == 'accepted' %}
+            <form method="post" action="{% url 'mark_picked_up' d.pk %}" style="margin:0">{% csrf_token %}<button class="btn sm">Mark picked up</button></form>
+          {% elif d.status == 'picked_up' %}
+            <form method="post" action="{% url 'mark_in_transit' d.pk %}" style="margin:0">{% csrf_token %}<button class="btn sm">Start transit</button></form>
+          {% elif d.status == 'in_transit' %}
+            <form method="post" action="{% url 'mark_delivered' d.pk %}" style="margin:0">{% csrf_token %}<button class="btn green sm">Mark delivered</button></form>
+          {% endif %}
+        </div>
+      </div>
+    </div></div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="muted">No active jobs — grab one from the pool below.</p>
+{% endif %}
+
+<h2 style="margin-top:26px">Available pool ({{ available|length }})</h2>
+{% if available %}
+  <div class="stack">
+    {% for d in available %}
+    <div class="card"><div class="card-body">
+      <div class="between">
+        <strong>Delivery #{{ d.pk }} → {{ d.recipient_name }}</strong>
+        <span class="pill-price">${{ d.price }}</span>
+      </div>
+      <p class="muted small addr" style="margin:6px 0 0">📍 {{ d.pickup_address }} → {{ d.dropoff_address }}</p>
+      <p class="muted small" style="margin:6px 0 0">{{ d.description }} · {{ d.get_size_display }}</p>
+      <form method="post" action="{% url 'accept_delivery' d.pk %}" style="margin:12px 0 0">
+        {% csrf_token %}<button class="btn teal sm">Accept job</button>
+      </form>
+    </div></div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty"><span class="emoji">✅</span>No parcels waiting for pickup.</div>
+{% endif %}
+
+{% if completed %}
+  <h2 style="margin-top:26px">Completed ({{ completed|length }})</h2>
+  <div class="stack">
+    {% for d in completed %}
+    <div class="card"><div class="card-body between">
+      <span>Delivery #{{ d.pk }} → {{ d.recipient_name }} · ${{ d.price }}</span>
+      <span class="badge green">Delivered</span>
+    </div></div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

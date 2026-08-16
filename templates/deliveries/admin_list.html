@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load appa_extras %}
+{% block title %}All deliveries{% endblock %}
+{% block content %}
+<div class="between" style="margin-bottom:16px">
+  <div>
+    <h1>All deliveries</h1>
+    <p class="muted" style="margin:0">{{ total }} total across the platform.</p>
+  </div>
+</div>
+
+<div class="filterbar">
+  <a href="{% url 'admin_deliveries' %}" class="chip {% if not active_status %}active{% endif %}">All ({{ total }})</a>
+  {% for value, label in statuses %}
+    <a href="?status={{ value }}" class="chip {% if active_status == value %}active{% endif %}">{{ label }} ({{ counts|get_item:value }})</a>
+  {% endfor %}
+</div>
+
+{% if deliveries %}
+  <div class="card"><div class="table-wrap">
+    <table class="list">
+      <thead><tr><th>#</th><th>Sender</th><th>Courier</th><th>Recipient</th><th>Size</th><th>Price</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for d in deliveries %}
+        <tr>
+          <td>{{ d.pk }}</td>
+          <td>{{ d.sender.username }}</td>
+          <td>{{ d.courier.username|default:"—" }}</td>
+          <td>{{ d.recipient_name }}</td>
+          <td>{{ d.get_size_display }}</td>
+          <td class="pill-price">${{ d.price }}</td>
+          <td><span class="badge {{ d.status|status_tone }}">{{ d.get_status_display }}</span></td>
+          <td><a href="{% url 'delivery_detail' d.pk %}" class="btn ghost sm">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div></div>
+{% else %}
+  <div class="empty"><span class="emoji">🗂️</span>No deliveries{% if active_status %} with this status{% endif %}.</div>
+{% endif %}
+{% endblock %}

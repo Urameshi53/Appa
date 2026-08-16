@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load appa_extras %}
+{% block title %}My deliveries{% endblock %}
+{% block content %}
+<div class="between" style="margin-bottom:18px">
+  <div>
+    <h1>My deliveries</h1>
+    <p class="muted" style="margin:0">Track parcels you've sent.</p>
+  </div>
+  <a href="{% url 'create_delivery' %}" class="btn">+ Send a parcel</a>
+</div>
+
+{% if deliveries %}
+  <div class="stack">
+    {% for d in deliveries %}
+    <a href="{% url 'delivery_detail' d.pk %}" class="card" style="color:inherit">
+      <div class="card-body">
+        <div class="between">
+          <strong>Delivery #{{ d.pk }} → {{ d.recipient_name }}</strong>
+          <span class="badge {{ d.status|status_tone }}">{{ d.get_status_display }}</span>
+        </div>
+        <p class="muted small" style="margin:6px 0 0">
+          {{ d.description }} · {{ d.get_size_display }} · <span class="pill-price">${{ d.price }}</span>
+          {% if d.courier %} · courier {{ d.courier.username }}{% endif %}
+        </p>
+        <p class="muted small addr" style="margin:6px 0 0">📍 {{ d.pickup_address }} → {{ d.dropoff_address }}</p>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty"><span class="emoji">📦</span>No deliveries yet.<br>
+    <a href="{% url 'create_delivery' %}" class="btn" style="margin-top:16px">Send your first parcel</a>
+  </div>
+{% endif %}
+{% endblock %}

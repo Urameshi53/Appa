@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Send a parcel{% endblock %}
+{% block container_class %}narrow{% endblock %}
+{% block content %}
+<h1>Send a parcel</h1>
+<p class="muted">Fill in the pickup, drop-off and parcel details. Price is set by size.</p>
+
+<div class="card" style="margin-bottom:16px">
+  <div class="card-body">
+    <div class="row wrap">
+      {% for size, price in size_price.items %}
+        <span class="badge indigo">{{ size|title }} — ${{ price }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="helptext">{{ field.help_text }}</div>{% endif %}
+          {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+      {% endfor %}
+      <button class="btn green block" type="submit">Request delivery</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Log in{% endblock %}
+{% block container_class %}narrow{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <h1>Welcome back</h1>
+    <p class="muted">Log in to send parcels, deliver, or manage.</p>
+    {% if form.errors %}
+      <ul class="messages"><li class="error">Wrong username or password. Try again.</li></ul>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="field">
+        <label for="id_username">Username</label>
+        {{ form.username }}
+      </div>
+      <div class="field">
+        <label for="id_password">Password</label>
+        {{ form.password }}
+      </div>
+      <button class="btn block" type="submit">Log in</button>
+      <input type="hidden" name="next" value="{{ next }}">
+    </form>
+    <hr class="divider">
+    <p class="muted" style="text-align:center;margin:0">
+      No account? <a href="{% url 'register' %}">Sign up</a>
+    </p>
+    <p class="muted small" style="text-align:center;margin-top:10px">
+      Demo: <b>sofia</b> (sender) · <b>carl</b> (courier) · <b>ada</b> (admin) — password <b>appa1234</b>
+    </p>
+  </div>
+</div>
+{% endblock %}

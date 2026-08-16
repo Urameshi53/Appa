@@ -1,0 +1,47 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Appa{% endblock %} · Appa</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="{% url 'home' %}" class="brand">📦 Appa</a>
+    {% if user.is_authenticated %}
+      {% if user.is_sender %}
+        <a href="{% url 'sender_deliveries' %}" class="nav-link">My deliveries</a>
+        <a href="{% url 'create_delivery' %}" class="nav-link">Send a parcel</a>
+      {% elif user.is_courier %}
+        <a href="{% url 'courier_dashboard' %}" class="nav-link">Courier dashboard</a>
+      {% elif user.is_admin %}
+        <a href="{% url 'admin_deliveries' %}" class="nav-link">All deliveries</a>
+      {% endif %}
+      <span class="spacer"></span>
+      <span class="role-chip">{{ user.role }}</span>
+      <span class="muted">{{ user.username }}</span>
+      <form method="post" action="{% url 'logout' %}" style="margin:0">
+        {% csrf_token %}
+        <button class="btn secondary sm" type="submit">Log out</button>
+      </form>
+    {% else %}
+      <span class="spacer"></span>
+      <a href="{% url 'login' %}" class="nav-link">Log in</a>
+      <a href="{% url 'register' %}" class="btn sm">Sign up</a>
+    {% endif %}
+  </nav>
+
+  <main class="container {% block container_class %}{% endblock %}">
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
